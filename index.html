@@ -118,6 +118,7 @@ button,.fbtn{background:transparent;border-color:transparent}.primary,button.on{
 #symline{position:absolute;left:50%;top:0;bottom:0;z-index:4;border-left:2px dashed #2aa7ff;pointer-events:none}
 #app.focus{grid-template:auto minmax(0,1fr)/100%;grid-template-areas:"top" "mid"}.focus #left,.focus #right,.focus #bot,.focus #lt,.focus #jobb,.focus #xb{display:none}.focus #fsb{margin-left:auto}
 #qpal{display:none;gap:8px;margin-left:auto;flex-wrap:wrap}.focus #qpal{display:flex}.focus #fsb{margin-left:0}#qpal button{width:34px;height:34px;min-width:34px;min-height:34px;padding:0;border:1px solid var(--line)}#qpal button.sel{outline:3px solid var(--ink);outline-offset:2px}
+#imgb:not([hidden]){display:flex;align-items:center;justify-content:center;gap:6px;width:100%;border-color:var(--line)}#left .fbtn{border-color:var(--line)}
 </style>
 </head>
 <body>
@@ -610,6 +611,13 @@ const fb=el('button','fsb','⛶');fb.title='โหมดวาดเต็มจ
 {const q=document.createElement('div');q.id='qpal';$('fsb').before(q);
 const draw=()=>{q.innerHTML='';recent.slice(0,8).forEach(h=>{const b=document.createElement('button');b.style.background=h;b.title=h;b.setAttribute('aria-label',h);if(h==hex(col.r,col.g,col.b))b.className='sel';b.onclick=()=>{pickHex(h);tick();draw()};q.append(b)})};
 new MutationObserver(draw).observe($('recent'),{childList:true});$('fsb').addEventListener('click',draw);setTimeout(draw)}
+/* clearer image controls */
+{const b=$('imgb'),lab=document.createElement('span');b.append(lab);
+const sync=()=>{lab.textContent=tool=='img'?' เสร็จ กลับไปวาด':' ขยับรูปอ้างอิง'};
+b.onclick=()=>{if(tool=='img')setTool('pen');else{$('rshow').checked=true;setTool('img')}tick()};
+const st1=setTool;setTool=t=>{st1(t);sync()};sync();
+const h=document.createElement('h3');h.textContent='ดึงสีจากรูป';const d=$('pfile').closest('details');d.before(h);
+$('pfile').parentNode.firstChild.textContent='เลือกรูปเพื่อดึงสี';$('rfile').parentNode.lastChild.textContent=' นำเข้ารูปอ้างอิง'}
 /* init */
 let jobs={cur:'pxd2',list:[{id:'pxd2',name:'งาน 1'}]};try{jobs=JSON.parse(localStorage.getItem('pxjobs'))||jobs}catch(e){}
 load();showJobs();setHSV(hsv.h,hsv.s,hsv.v);renderAllSw();renderTpl();structure();
