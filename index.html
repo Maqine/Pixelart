@@ -95,6 +95,19 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 #hue,#bri,#sat{display:block;height:24px;border-radius:12px;touch-action:none}
 #hue::-webkit-slider-thumb,#sat::-webkit-slider-thumb,#bri::-webkit-slider-thumb{background:var(--c)}
 #hue::-moz-range-thumb,#sat::-moz-range-thumb,#bri::-moz-range-thumb{background:var(--c)}
+button,.fbtn{background:transparent;border-color:transparent}.primary,button.on{background:var(--accent)}
+#app{grid-template-columns:200px minmax(0,1fr) 208px}#app.noleft{grid-template-columns:0 minmax(0,1fr) 208px;column-gap:4px}.noleft #left{visibility:hidden;padding:0;border:0}
+#top{align-items:center;padding:6px 8px}#jobb{white-space:nowrap;font-weight:600}
+.menu{position:fixed;z-index:8;width:228px;max-height:75vh;overflow:auto;display:flex;flex-direction:column;gap:4px;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+#more2 button{display:flex;align-items:center;gap:10px;text-align:left;flex:none}#more2 input[type=number]{width:52px}
+#tabs{display:flex;gap:2px;margin-bottom:8px}#tabs button{flex:1;padding:4px;font-size:13px}
+#left details.sec{border:0;background:none;padding:0;margin:0}#left summary{display:none}#imgs{flex-wrap:wrap}
+#llist .ly{padding:2px 4px}#llist .ly span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}#llist .ly input{display:none}#llist .ly.on input{display:block}
+#sv{display:none}#hue{margin-top:0}#sat,#bri{margin-top:10px}#hex{width:80px}
+#bot{padding:6px 8px}#bot>.row{flex-wrap:nowrap}#anim{flex:0 1 auto;min-width:0;margin:0}#anim .row{flex-wrap:nowrap;overflow-x:auto}#frames{flex:0 1 auto;min-width:48px}.fr canvas{height:30px}#info2{display:none}
+@media(max-width:640px){#app,#app.noleft{grid-template-columns:100%}}
+#more2{max-height:calc(100% - 80px)}#more2 .row{flex-wrap:nowrap;flex:none;gap:4px;margin:0}#more2 input[type=number]{width:44px}
+#llist .ly{gap:4px}#llist .ly button,#llist .ly .grip{min-width:28px;padding:4px 2px}
 </style>
 </head>
 <body>
@@ -386,7 +399,7 @@ cap('pointermove',e=>{if(e.pointerType!='touch')return;if(penId!==null||!tp.has(
 /* toolbar */
 function setTool(t){tool=t;document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool==t));render();cv.style.cursor=t=='hand'?'grab':t=='move'?'move':'crosshair'}
 document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
-function toggleScope(){scope=scope=='layer'?'all':'layer';$('scope').innerHTML=icon(scope=='layer'?'one':'stack');$('scope').classList.toggle('on',scope=='all')}
+function toggleScope(){scope=scope=='layer'?'all':'layer';setIcon($('scope'),scope=='layer'?'one':'stack');$('scope').classList.toggle('on',scope=='all')}
 $('scope').onclick=toggleScope;$('fh').onclick=flipH;$('fv').onclick=flipV;$('rot').onclick=rotate;$('undo').onclick=undo;
 $('clear').onclick=()=>xform(()=>blank());
 $('gridb').onclick=()=>{const g=$('grid');g.checked=!g.checked;$('gridb').classList.toggle('on',g.checked);render()};
@@ -455,7 +468,7 @@ async function exportPNG(sheet){const s=+$('scale').value,n=sheet?frames.length:
 $('export').onclick=()=>exportPNG(false);$('sheet').onclick=()=>exportPNG(true);$('mclose').onclick=()=>$('modal').style.display='none';
 /* jobs */
 function keepJobs(){try{localStorage.setItem('pxjobs',JSON.stringify(jobs))}catch(e){}}
-function showJobs(){const el=$('job');el.innerHTML='';jobs.list.forEach(j=>el.add(new Option(j.name,j.id)));el.value=jobs.cur;$('jname').value=jobs.list.find(j=>j.id==jobs.cur).name}
+function showJobs(){const el=$('job');el.innerHTML='';jobs.list.forEach(j=>el.add(new Option(j.name,j.id)));el.value=jobs.cur;$('jname').value=jobs.list.find(j=>j.id==jobs.cur).name;$('jobb').textContent=$('jname').value+' ▾'}
 function openJob(id){if(playing)togglePlay();jobs.cur=id;W=H=32;layers=[{name:'เลเยอร์ 1',vis:true}];frames=[[blank()]];groups={};fi=li=px=py=0;lc=1;zoom=1;undoS=[];$('rdel').click();load();keepJobs();showJobs();structure()}
 const leave=()=>{clearTimeout(st);return save()};
 $('job').onchange=e=>{const id=e.target.value;if(leave())openJob(id);else showJobs()};
@@ -470,6 +483,24 @@ document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault
 /* click sound */
 let ac;function tick(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='square';o.frequency.value=1400;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.04);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.05)}catch(e){}}
 $('tools').addEventListener('click',e=>{if(e.target.closest('button'))tick()});$('imgb').addEventListener('click',tick);
+/* tidy layout */
+{const mk=(tag,id,cls,txt)=>{const e=document.createElement(tag);e.id=id||'';if(cls)e.className=cls;if(txt)e.textContent=txt;return e};
+const app=$('app'),top=$('top'),left=$('left'),more=mk('div','more2','panel menu'),jm=mk('div','jmenu','panel menu');more.hidden=jm.hidden=true;document.body.append(more,jm);
+const jobb=mk('button','jobb'),lt=mk('button','lt','','◧'),mb=mk('button','mb','','⋯');lt.title='พับหรือเปิดแผงซ้าย';mb.title='เครื่องมืออื่น';
+top.prepend(lt,jobb);$('tools').append(mb);
+const jobs_=$('jobs');jm.append($('job'),$('jname'),$('jnew'),$('jdel'));
+for(const[sel,t]of[['[data-tool=swap]','สลับสี'],['[data-tool=hand]','เลื่อนมุมมอง'],['#fh','พลิกซ้ายขวา'],['#fv','พลิกบนล่าง'],['#rot','หมุน 90°'],['#scope','ทำทุกเลเยอร์'],['#gridb','เส้นกริด'],['#onion','เงาเฟรมก่อน'],['#themeb','โหมดมืด / สว่าง'],['#helpb','ปุ่มลัด'],['#clear','ล้างภาพ']]){const b=document.querySelector(sel),n=mk('span','','',t);b.append(n);more.append(b)}
+const size=$('w').closest('.row'),sz=mk('div','','row');sz.append(...[...size.children].slice(1,5));more.append(sz);
+const panes=[0,1,2].map(()=>mk('div')),tabs=mk('div','tabs'),layer=$('llist').parentNode,pick=$('pfile').closest('details'),tpl=$('tlist').parentNode,imgs=$('imgs'),rbar=$('rbar');
+[layer,pick,tpl].forEach(d=>d.open=true);panes[0].append(layer);panes[1].append(imgs,rbar,pick);panes[2].append(tpl);jobs_.remove();left.append(tabs,...panes);
+const show=i=>{panes.forEach((x,k)=>x.hidden=k!=i);[...tabs.children].forEach((x,k)=>x.classList.toggle('on',k==i))};
+['เลเยอร์','รูป','โครงร่าง'].forEach((t,i)=>{const b=mk('button','','',t);b.onclick=()=>show(i);tabs.append(b)});show(0);
+lt.onclick=()=>app.classList.toggle('noleft');
+const menus=[[mb,more],[jobb,jm]];menus.forEach(([b,m])=>b.onclick=()=>{m.hidden=!m.hidden;const r=b.getBoundingClientRect();m.style.top=r.bottom+6+'px';m.style.left=Math.max(8,Math.min(r.left,innerWidth-236))+'px'});
+addEventListener('pointerdown',e=>menus.forEach(([b,m])=>{if(!m.contains(e.target)&&!b.contains(e.target))m.hidden=true}));
+more.addEventListener('click',e=>{if(e.target.closest('button'))tick()});$('jname').onchange=()=>$('jsave').onclick();
+const row=$('play').parentNode;row.prepend($('frames'));row.querySelector('span[style]')?.remove();
+size.querySelector('span[style]')?.before($('anim'))}
 /* init */
 let jobs={cur:'pxd2',list:[{id:'pxd2',name:'งาน 1'}]};try{jobs=JSON.parse(localStorage.getItem('pxjobs'))||jobs}catch(e){}
 load();showJobs();setHSV(hsv.h,hsv.s,hsv.v);renderAllSw();renderTpl();structure();
