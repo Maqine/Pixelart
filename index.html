@@ -93,6 +93,8 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .ly input{flex-basis:100%;min-width:0}.gh{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:600}.gh span{flex:1}
 @media(max-width:640px){html,body{overflow:auto;height:auto}#app{height:auto;grid-template:auto 60vh auto auto auto/100%;grid-template-areas:"top" "mid" "bot" "right" "left"}}
 #hue,#bri,#sat{display:block;height:24px;border-radius:12px;touch-action:none}
+#hue::-webkit-slider-thumb,#sat::-webkit-slider-thumb,#bri::-webkit-slider-thumb{background:var(--c)}
+#hue::-moz-range-thumb,#sat::-moz-range-thumb,#bri::-moz-range-thumb{background:var(--c)}
 </style>
 </head>
 <body>
@@ -145,8 +147,8 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 <aside class="panel side">
   <div id="sv"><div id="mark"></div></div>
   <input type="range" id="hue" min="0" max="359" aria-label="เฉดสี">
-  <input type="range" id="bri" min="0" max="100" aria-label="ความสว่าง">
-  <input type="range" id="sat" min="0" max="100" aria-label="ความสดของสี">
+  <input type="range" id="sat" min="0" max="90" aria-label="เข้มไปอ่อน">
+  <input type="range" id="bri" min="0" max="100" aria-label="มืดไปสว่าง">
   <div class="row" style="margin-top:10px"><div id="prev"></div><input type="text" id="hex" maxlength="7"><button id="save">บันทึกสี</button></div>
   <h3>ล่าสุด</h3><div class="sw" id="recent"></div>
   <h3>บันทึกไว้</h3><div class="sw" id="saved"></div>
@@ -196,7 +198,10 @@ function snapAll(){const s={groups:JSON.stringify(groups),W,H,layers:layers.map(
 function undo(){const r=undoS.pop();if(r){r();structure()}}
 /* color UI */
 function ui(){$('hex').value=$('prev').style.background=hex(col.r,col.g,col.b);$('prev').style.background=$('hex').value;
-  $('sv').style.setProperty('--h',hsv.h);$('hue').value=Math.round(hsv.h);$('mark').style.left=hsv.s*100+'%';$('mark').style.top=(1-hsv.v)*100+'%';for(const[i,v]of[['bri',hsv.v],['sat',hsv.s]]){$(i).value=Math.round(v*100);}const g=(a,b)=>`linear-gradient(to right,rgb(${hsv2rgb(...a)}),rgb(${hsv2rgb(...b)}))`;$('bri').style.background=g([hsv.h,hsv.s,0],[hsv.h,hsv.s,1]);$('sat').style.background=g([hsv.h,0,hsv.v],[hsv.h,1,hsv.v])}
+  $('sv').style.setProperty('--h',hsv.h);$('hue').value=Math.round(hsv.h);$('mark').style.left=hsv.s*100+'%';$('mark').style.top=(1-hsv.v)*100+'%';$('sat').value=Math.round((1-hsv.s)*100);$('bri').value=Math.round(hsv.v*100);
+  const g=(a,b)=>`linear-gradient(to right,rgb(${hsv2rgb(...a)}),rgb(${hsv2rgb(...b)}))`,k=Math.max(.1,hsv.s);
+  $('sat').style.background=g([hsv.h,1,1],[hsv.h,.1,1]);$('bri').style.background=g([hsv.h,k,0],[hsv.h,k,1]);
+  document.documentElement.style.setProperty('--c',hex(col.r,col.g,col.b))}
 function setRGB(r,g,b){col={r,g,b};const n=rgb2hsv(r,g,b);if(n.s>0&&n.v>0)hsv.h=n.h;if(n.v>0)hsv.s=n.s;hsv.v=n.v;ui()}
 function setHSV(h,s,v){hsv={h,s,v};const c=hsv2rgb(h,s,v);col={r:c[0],g:c[1],b:c[2]};ui()}
 const sv=$('sv');let sd=false;
@@ -204,7 +209,7 @@ function svPick(e){const r=sv.getBoundingClientRect(),f=v=>Math.max(0,Math.min(1
 sv.onpointerdown=e=>{sd=true;sv.setPointerCapture(e.pointerId);svPick(e)};sv.onpointermove=e=>{if(sd)svPick(e)};sv.onpointerup=sv.onpointercancel=()=>sd=false;
 $('hue').oninput=e=>setHSV(+e.target.value,hsv.s,hsv.v);
 $('bri').oninput=e=>setHSV(hsv.h,hsv.s,e.target.value/100);
-$('sat').oninput=e=>setHSV(hsv.h,e.target.value/100,hsv.v);
+$('sat').oninput=e=>setHSV(hsv.h,1-e.target.value/100,hsv.v);
 $('hex').oninput=e=>{const m=/^#?([0-9a-f]{6})$/i.exec(e.target.value.trim());if(m){const n=parseInt(m[1],16);setRGB(n>>16,(n>>8)&255,n&255)}};
 function pickHex(h){const n=parseInt(h.slice(1),16);setRGB(n>>16,(n>>8)&255,n&255);if(tool=='picker'||tool=='eraser')setTool('pen')}
 function renderSw(el,list,rm){el.innerHTML='';if(!list.length){const s=document.createElement('span');s.className='empty';s.textContent='ยังไม่มี';el.append(s);return}
@@ -255,6 +260,7 @@ $('themeb').onclick=()=>{const t=isDark()?'light':'dark';document.documentElemen
 mq.addEventListener('change',themeIcon);themeIcon();
 {const mk=(tag,id,cls)=>{const e=document.createElement(tag);e.id=id;if(cls)e.className=cls;return e},q=x=>document.querySelector(x);
 const app=mk('div','app'),top=mk('div','top','panel'),left=mk('aside','left','panel'),right=mk('aside','right','panel'),bot=mk('div','bot','panel'),pop=mk('div','pop','panel');
+app.append(top,left,right,bot);document.body.append(app,pop);
 const xb=mk('button','xb','primary');xb.textContent='ส่งออก';top.append($('tools'),xb);
 const job=mk('div','jobs');job.innerHTML='<h3>งานของฉัน</h3><div class="row"><select id="job" aria-label="เลือกงาน"></select><input type="text" id="jname" aria-label="ชื่องาน" maxlength="30"><button id="jsave" class="primary">บันทึกงาน</button><button id="jnew">งานใหม่</button><button id="jdel">ลบงาน</button></div>';
 const sec=q('.side details.sec'),pick=sec.nextElementSibling;sec.insertAdjacentHTML('beforeend','<label>กลุ่มของเลเยอร์ที่เลือก <select id="gsel"></select></label>');
@@ -263,7 +269,7 @@ left.append(job,sec,img,$('rbar'),pick,q('.board details.sec'));
 pop.hidden=true;pop.append($('scale').parentNode,$('export'),$('sheet'));
 right.append(...q('.side').children);right.querySelectorAll('hr').forEach(x=>x.remove());
 const size=$('w').closest('.row');size.prepend($('animb'));bot.append($('anim'),size,$('info2'));
-app.append(top,left,$('stage'),right,bot);q('header').remove();q('main').replaceWith(app);document.body.append(pop);
+app.insertBefore($('stage'),right);q('header').remove();q('main').remove();
 xb.onclick=()=>pop.hidden=!pop.hidden;addEventListener('pointerdown',e=>{if(!pop.contains(e.target)&&e.target!==xb)pop.hidden=true})}
 /* compose & render */
 function comp(f){const o=blank();layers.forEach((L,l)=>{if(!shown(L))return;const s=frames[f][l],a=L.op??1;for(let i=0;i<o.length;i+=4)if(s[i+3]){const b=o[i+3]/255,t=a+b*(1-a);if(!t)continue;for(let k=0;k<3;k++)o[i+k]=(s[i+k]*a+o[i+k]*b*(1-a))/t;o[i+3]=t*255}});return o}
@@ -310,7 +316,7 @@ function buildLayers(){const el=$('llist'),seen={};el.innerHTML='';for(let l=lay
   d.onclick=ev=>{if(ev.target.closest('button,input,.grip'))return;if(li!=l){li=l;buildLayers()}};
   d.append(document.createElement('canvas'),nameEl(L),eyeBtn(L,redo),g,o);el.append(d)}
   const sel=$('gsel');sel.innerHTML='';[['','ไม่มีกลุ่ม'],...Object.entries(groups).filter(([k])=>layers.some(L=>L.g==k)).map(([k,v])=>[k,v.name]),['new','+ กลุ่มใหม่']].forEach(([v,t])=>sel.add(new Option(t,v)));sel.value=layers[li].g||'';drawL()}
-function drawL(){for(const c of $('llist').querySelectorAll('.ly canvas')){c.width=W;c.height=H;c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(frames[fi][+c.parentNode.dataset.l]),W,H),0,0)}}
+function drawL(){for(const c of $('llist').querySelectorAll('.ly canvas')){if(!frames[fi][+c.parentNode.dataset.l])continue;c.width=W;c.height=H;c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(frames[fi][+c.parentNode.dataset.l]),W,H),0,0)}}
 $('gsel').onchange=e=>{let k=e.target.value;const r=snapAll(),L=layers[li];if(k=='new'){const n=Object.keys(groups).length+1;k='g'+Date.now();groups[k]={name:'กลุ่ม '+n,vis:true}}
   if(!k)delete L.g;else L.g=k;
   const order=layers.map((_,i)=>i).filter(i=>i!=li),mates=order.filter(i=>k&&layers[i].g==k);
