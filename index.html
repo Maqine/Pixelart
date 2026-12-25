@@ -141,6 +141,7 @@ button,.fbtn{background:transparent;border-color:transparent}.primary,button.on{
 #lbar #lmerge{width:auto;padding:0 10px}
 #shades{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:8px 0 2px}#shades button{height:34px;min-width:0;padding:0;border:1px solid var(--line)}#shades button.sel{outline:2px solid var(--ink);outline-offset:1px}
 #midv,#midh{position:absolute;z-index:4;pointer-events:none}#midv{left:50%;top:0;bottom:0;border-left:1px solid #ff7a00}#midh{top:50%;left:0;right:0;border-top:1px solid #ff7a00}
+.card .acts{display:flex;justify-content:center;gap:8px}.card .acts button{border-color:var(--line)}#home~#info2,#info2{z-index:30}
 </style>
 </head>
 <body>
@@ -704,7 +705,10 @@ function draw(){const F=jobs.folders.find(f=>f.id==dir);home.innerHTML='';const 
     m.setAttribute('aria-label','ย้ายไปโฟลเดอร์');m.add(new Option('ไม่อยู่ในโฟลเดอร์',''));jobs.folders.forEach(f=>m.add(new Option(f.name,f.id)));m.value=j.folder||'';m.onchange=()=>{j.folder=m.value||null;keepJobs();draw()};
     armed(x,()=>{clearTimeout(st);try{localStorage.removeItem(j.id);localStorage.removeItem(j.id+'_ref')}catch(e){}jobs.list=jobs.list.filter(a=>a!=j);
       if(jobs.cur==j.id){if(!jobs.list.length)jobs.list.push({id:'pxjob'+Date.now(),name:'งาน 1',folder:dir});openJob(jobs.list[0].id);save()}keepJobs();draw()});
-    c.append(o,name(j,()=>{showJobs();draw()}),m,x);grid.append(c)});
+    const d=el('button'),acts=el('div','acts');setIcon(d,'copy','ทำซ้ำงาน');d.onclick=()=>{if(j.id==jobs.cur&&!leave())return;const id='pxjob'+Date.now();
+      try{const data=localStorage.getItem(j.id),ref=localStorage.getItem(j.id+'_ref');if(data)localStorage.setItem(id,data);if(ref)localStorage.setItem(id+'_ref',ref)}catch(e){try{localStorage.removeItem(id)}catch(_){}return say('พื้นที่เก็บเต็ม ทำซ้ำไม่ได้')}
+      jobs.list.splice(jobs.list.indexOf(j)+1,0,{...j,id,name:j.name.slice(0,23)+' สำเนา'});keepJobs();draw();say('ทำซ้ำงานแล้ว')};
+    acts.append(d,x);c.append(o,name(j,()=>{showJobs();draw()}),m,acts);grid.append(c)});
   home.append(bar,grid)}
 const imp=$('jmenu').querySelector('label.fbtn'),inp=imp.querySelector('input'),f0=inp.onchange;
 inp.onchange=async()=>{const k=jobs.list.length;await f0();if(jobs.list.length>k){jobs.list.at(-1).folder=dir;keepJobs();home.hidden=true;layout()}};
