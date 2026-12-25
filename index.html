@@ -119,6 +119,27 @@ button,.fbtn{background:transparent;border-color:transparent}.primary,button.on{
 #app.focus{grid-template:auto minmax(0,1fr)/100%;grid-template-areas:"top" "mid"}.focus #left,.focus #right,.focus #bot,.focus #lt,.focus #jobb,.focus #xb{display:none}.focus #fsb{margin-left:auto}
 #qpal{display:none;gap:8px;margin-left:auto;flex-wrap:wrap}.focus #qpal{display:flex}.focus #fsb{margin-left:0}#qpal button{width:34px;height:34px;min-width:34px;min-height:34px;padding:0;border:1px solid var(--line)}#qpal button.sel{outline:3px solid var(--ink);outline-offset:2px}
 #imgb:not([hidden]){display:flex;align-items:center;justify-content:center;gap:6px;width:100%;border-color:var(--line)}#left .fbtn{border-color:var(--line)}
+
+#info2{pointer-events:none}
+#top{flex-wrap:wrap;row-gap:12px}#top #tools{order:9;flex:1 0 100%;justify-content:center;margin-top:4px}#gridb{margin-left:auto}#xb{margin-left:0}.focus #fsb{margin-left:0}
+#tools .sep{width:1px;background:var(--line);margin:4px 6px}
+#tabs{gap:0;align-items:flex-end;background:var(--bg);margin:-12px -12px 10px;padding:8px 8px 0;border-bottom:1px solid var(--line)}
+#tabs button,#tabs button:hover{border:1px solid transparent;border-bottom:0;border-radius:10px 10px 0 0;background:transparent;color:var(--muted);margin-bottom:-1px;padding:7px 2px}
+#tabs button.on{background:var(--panel);color:var(--ink);border-color:var(--line);font-weight:600;padding-bottom:8px}
+#lbar{flex-wrap:wrap;margin-bottom:8px}#lbar button{border-color:var(--line);font-size:13px;padding:4px 8px}
+.ly span,.gh span{-webkit-touch-callout:none}
+#outzone{border:2px dashed var(--line);border-radius:8px;padding:10px;text-align:center;font-size:12px;color:var(--muted)}
+#bot #anim{margin:0 0 8px}#bot #anim .row{flex-wrap:wrap;overflow:visible;gap:6px}#bot #frames{flex:1 0 100%;order:-1;min-height:62px}#anim button{border-color:var(--line)}#animb{width:auto;border-color:var(--line)}
+#home{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 32px}
+#home .hbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:960px;margin:0 auto 16px}#home h2{margin:0 auto 0 0;font-size:22px}#home .hbar>button,#home .fbtn{border-color:var(--line)}
+#hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;max-width:960px;margin:auto}
+.card{display:flex;flex-direction:column;gap:6px}.card .open{aspect-ratio:1;background:var(--panel);border-color:var(--line);padding:12px;display:flex;align-items:center;justify-content:center}
+.card canvas{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}.card .open svg{width:56px;height:56px}.card input,.card select{width:100%;min-width:0;text-align:center}
+#bot #anim .tl2{display:flex;flex-wrap:nowrap;gap:8px;align-items:center}#anim .tl2>button{flex:none}#bot #anim #frames{flex:1 1 0;order:0;min-width:0;min-height:62px}.fr canvas{height:44px}.fr.off{opacity:.35}
+#fpop{position:fixed;z-index:9;left:50%;transform:translateX(-50%);bottom:130px;display:flex;flex-direction:column;gap:8px;width:250px;box-shadow:0 8px 30px rgba(0,0,0,.25)}#fpop div{display:flex;gap:6px;align-items:center;justify-content:center}#fpop button{border-color:var(--line)}#fpop input{flex:1}
+#lbar button{display:flex;align-items:center;justify-content:center;width:40px;height:38px;padding:0}
+#lbar #lmerge{width:auto;padding:0 10px}
+#shades{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:8px 0 2px}#shades button{height:34px;min-width:0;padding:0;border:1px solid var(--line)}#shades button.sel{outline:2px solid var(--ink);outline-offset:1px}
 </style>
 </head>
 <body>
@@ -134,7 +155,7 @@ button,.fbtn{background:transparent;border-color:transparent}.primary,button.on{
     <button id="rot" title="หมุน 90° (R)"></button><button id="scope" title="ทำกับเลเยอร์นี้ / ทุกเลเยอร์ (A)"></button>
     <button id="gridb" class="on" title="เส้นกริด"></button><button id="clear" title="ล้าง"></button>
     <label class="fbtn" title="นำเข้ารูป"><input type="file" id="rfile" accept="image/*" hidden></label><button data-tool="img" id="imgb" title="จัดรูป" hidden></button>
-    <button id="animb" title="เฟรมอนิเมชัน"></button><button id="onion" class="on" title="เงาเฟรมก่อน (O)" disabled></button>
+    <button id="animb" title="เฟรมอนิเมชัน"></button><button id="onion" title="เงาเฟรมก่อน (O)" disabled></button>
     <button id="themeb" title="โหมดมืด"></button><button id="helpb" title="คำอธิบายและปุ่มลัด"></button>
     <input type="checkbox" id="grid" checked hidden>
   </div>
@@ -147,7 +168,7 @@ button,.fbtn{background:transparent;border-color:transparent}.primary,button.on{
   </div>
   <div id="stage"><div id="wrap"><div id="rclip"><img id="refimg" alt="" hidden></div><canvas id="cv"></canvas><div id="rpad" hidden><div id="rh"></div></div></div></div>
   <div class="row">
-    <label>กว้าง <input type="number" id="w" min="1" max="128" value="32"></label><span>×</span>
+    <label>กว้าง <input type="number" id="w" min="1" max="200" value="32"></label><span>×</span>
     <label>สูง <input type="number" id="h" min="1" max="128" value="32"></label>
     <button id="apply">ตกลง</button>
     <span style="flex:1"></span>
@@ -195,8 +216,8 @@ button,.fbtn{background:transparent;border-color:transparent}.primary,button.on{
 <script>
 const $=id=>document.getElementById(id);
 let W=32,H=32,layers=[{name:'เลเยอร์ 1',vis:true}],frames=[[new Uint8ClampedArray(W*H*4)]],fi=0,li=0,lc=1;
-let cell=16,zoom=1,tool='pen',scope='layer',onion=true,ref=null,tpls=[],recent=[],saved=[],xpal=[],undoS=[],playing=null,space=false,dl=null,st=null,tcv=[],groups={},px=0,py=0;
-const shown=L=>L.vis&&(!L.g||groups[L.g].vis);
+let cell=16,zoom=1,tool='pen',scope='layer',onion=false,ref=null,tpls=[],recent=[],saved=[],xpal=[],undoS=[],playing=null,space=false,dl=null,st=null,tcv=[],groups={},px=0,py=0;
+let animOn=false,gifPics=()=>[comp(0)],shown=L=>L.vis&&(!L.g||groups[L.g].vis);
 function rawAt(i){for(let l=layers.length-1;l>=0;l--){const a=frames[fi][l];if(shown(layers[l])&&a[i+3])return[a[i],a[i+1],a[i+2],255]}return[0,0,0,0]}
 let col={r:232,g:93,b:117},hsv={h:350,s:.6,v:.91};
 const cv=$('cv'),ctx=cv.getContext('2d'),stage=$('stage'),off=document.createElement('canvas');
@@ -213,9 +234,9 @@ function encA(a){const pal=[],idx={};let s='';for(let i=0;i<a.length;i+=4){if(!a
 function decA(t,w,h){const a=new Uint8ClampedArray(w*h*4);for(let i=0;i<w*h;i++){const c=t.s.charCodeAt(i)-48;if(c>0){const p=t.pal[c-1],n=parseInt(p.slice(1,7),16);a[i*4]=n>>16;a[i*4+1]=(n>>8)&255;a[i*4+2]=n&255;a[i*4+3]=p.length>7?parseInt(p.slice(7),16):255}}return a}
 const dec=t=>decA(t,t.w,t.h);
 function load(){try{const d=JSON.parse(localStorage.getItem('pxd1')||'{}');recent=d.recent||[];saved=d.saved||[];tpls=d.tpls||[]}catch(e){}
-  try{const d=JSON.parse(localStorage.getItem(jobs.cur)||'null');if(!d||!d.frames||!d.layers)return;W=d.W;H=d.H;layers=d.layers;frames=d.frames.map(f=>f.map(t=>decA(t,W,H)));fi=Math.min(d.fi||0,frames.length-1);li=Math.min(d.li||0,layers.length-1);lc=d.lc||layers.length;groups=d.groups||{};$('fps').value=d.fps||8}catch(e){}}
+  try{const d=JSON.parse(localStorage.getItem(jobs.cur)||'null');if(!d||!d.frames||!d.layers)return;W=d.W;H=d.H;layers=d.layers;frames=d.frames.map(f=>f.map(t=>decA(t,W,H)));fi=Math.min(d.fi||0,frames.length-1);li=Math.min(d.li||0,layers.length-1);lc=d.lc||layers.length;groups=d.groups||{};animOn=!!d.anim;$('fps').value=d.fps||8}catch(e){}}
 function persist(){try{localStorage.setItem('pxd1',JSON.stringify({recent,saved,tpls}));return true}catch(e){return false}}
-function save(){try{localStorage.setItem(jobs.cur,JSON.stringify({groups,W,H,fi,li,lc,fps:+$('fps').value,layers,frames:frames.map(f=>f.map(encA))}));return true}catch(e){$('info2').textContent='บันทึกไม่ได้ พื้นที่เก็บเต็มหรือถูกปิด';return false}}
+function save(){try{localStorage.setItem(jobs.cur,JSON.stringify({anim:animOn,groups,W,H,fi,li,lc,fps:+$('fps').value,layers,frames:frames.map(f=>f.map(encA))}));return true}catch(e){$('info2').textContent='บันทึกไม่ได้ พื้นที่เก็บเต็มหรือถูกปิด';return false}}
 function dirty(){clearTimeout(st);st=setTimeout(save,500)}
 /* history */
 let redoS=[];
@@ -337,11 +358,11 @@ function eyeBtn(o,after){const e=document.createElement('button');e.innerHTML=ic
 const redo=()=>{buildLayers();render();drawThumb(fi);dirty()};
 function nameEl(o){const n=document.createElement('span');n.textContent=o.name;n.ondblclick=()=>{n.contentEditable=true;n.focus()};n.onblur=()=>{n.contentEditable=false;o.name=n.textContent.trim()||o.name;buildLayers();dirty()};n.onkeydown=ev=>{if(ev.key=='Enter'){ev.preventDefault();n.blur()}};return n}
 function buildLayers(){const el=$('llist'),seen={};el.innerHTML='';for(let l=layers.length-1;l>=0;l--){const L=layers[l];
-  if(L.g&&!seen[L.g]){seen[L.g]=1;const h=document.createElement('div');h.className='gh';const id=L.g,x=document.createElement('button');x.innerHTML=icon('trash');x.title='ลบทั้งกลุ่ม';x.onclick=()=>delGroup(id);h.className='gh'+(gmode==id?' on':'');h.append(eyeBtn(groups[id],redo),nameEl(groups[id]),x);h.onclick=e=>{if(!e.target.closest('button'))pickGroup(id)};el.append(h)}
+  if(L.g&&!seen[L.g]){seen[L.g]=1;const h=document.createElement('div');h.className='gh';h.dataset.g=L.g;const id=L.g,x=document.createElement('button');x.innerHTML=icon('trash');x.title='ลบทั้งกลุ่ม';x.onclick=()=>delGroup(id);h.className='gh'+(gmode==id?' on':'');h.append(eyeBtn(groups[id],redo),nameEl(groups[id]),x);h.onclick=e=>{if(!e.target.closest('button')&&!e.target.isContentEditable)pickGroup(id)};el.append(h)}
   const d=document.createElement('div');d.className='ly'+(l==li?' on':'')+(L.g?' in':'')+(L.g&&L.g==gmode?' gm':'');d.dataset.l=l;
   const g=document.createElement('b');g.className='grip';g.textContent='≡';g.title='กดค้างตรงนี้แล้วลากเพื่อย้าย';g.onpointerdown=ev=>dragLayer(ev,d,g);
   const o=document.createElement('input');o.type='range';o.min=0;o.max=100;o.value=Math.round((L.op??1)*100);o.title='ความจาง';o.setAttribute('aria-label','ความจาง');o.oninput=()=>{L.op=o.value/100;render();drawThumb(fi);dirty()};
-  d.onclick=ev=>{if(ev.target.closest('button,input,.grip'))return;if(li!=l||gmode){li=l;gmode=null;buildLayers()}};
+  d.onclick=ev=>{if(ev.target.isContentEditable||ev.target.closest('button,input,.grip'))return;if(li!=l||gmode){li=l;gmode=null;buildLayers()}};
   d.append(document.createElement('canvas'),nameEl(L),eyeBtn(L,redo),g,o);el.append(d)}
   const sel=$('gsel');sel.innerHTML='';[['','ไม่มีกลุ่ม'],...Object.entries(groups).filter(([k])=>layers.some(L=>L.g==k)).map(([k,v])=>[k,v.name]),['new','+ กลุ่มใหม่']].forEach(([v,t])=>sel.add(new Option(t,v)));sel.value=layers[li].g||'';if($('lname')){$('lname').value=layers[li].name;const g=groups[layers[li].g];$('gnl').hidden=!g;$('gtools').hidden=!(g&&gmode==layers[li].g);$('gname').value=g?g.name:''}drawL()}
 function drawL(){for(const c of $('llist').querySelectorAll('.ly canvas')){if(!frames[fi][+c.parentNode.dataset.l])continue;c.width=W;c.height=H;c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(frames[fi][+c.parentNode.dataset.l]),W,H),0,0)}}
@@ -420,7 +441,7 @@ $('clear').onclick=()=>xform(()=>blank());
 $('gridb').onclick=()=>{const g=$('grid');g.checked=!g.checked;$('gridb').classList.toggle('on',g.checked);render()};
 $('onion').onclick=()=>{onion=!onion;$('onion').classList.toggle('on',onion);render()};
 $('zi').onclick=()=>setZoom(zoom*1.5);$('zo').onclick=()=>setZoom(zoom/1.5);$('zf').onclick=()=>{zoom=1;px=py=0;layout()};
-$('apply').onclick=()=>{const nw=Math.max(1,Math.min(128,parseInt($('w').value)||W)),nh=Math.max(1,Math.min(128,parseInt($('h').value)||H));$('w').value=nw;$('h').value=nh;if(nw==W&&nh==H)return;const r=snapAll();
+$('apply').onclick=()=>{const nw=Math.max(1,Math.min(200,parseInt($('w').value)||W)),nh=Math.max(1,Math.min(128,parseInt($('h').value)||H));$('w').value=nw;$('h').value=nh;if(nw==W&&nh==H)return;const r=snapAll();
   frames=frames.map(f=>f.map(a=>{const n=new Uint8ClampedArray(nw*nh*4);for(let y=0;y<Math.min(H,nh);y++)for(let x=0;x<Math.min(W,nw);x++)for(let k=0;k<4;k++)n[(y*nw+x)*4+k]=a[(y*W+x)*4+k];return n}));W=nw;H=nh;hist(r);structure()};
 new ResizeObserver(layout).observe(stage);
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b)b.blur()});
@@ -475,16 +496,16 @@ function renderTpl(){const el=$('tlist');el.innerHTML='';if(!tpls.length){const 
 $('tsave').onclick=()=>{const t={id:Date.now(),name:$('tname').value.trim()||layers[li].name,w:W,h:H,...encA(cur())};tpls.push(t);if(persist()){$('tname').value='';$('info2').textContent=`บันทึก "${t.name}" แล้ว`}else{tpls.pop();$('info2').textContent='พื้นที่เก็บเต็ม ลองลบโครงร่างเก่า'}renderTpl()};
 /* export */
 $('scale').onchange=info;
-async function exportPNG(sheet){const s=+$('scale').value,n=sheet?frames.length:1,o=document.createElement('canvas');o.width=W*s*n;o.height=H*s;const c=o.getContext('2d');c.imageSmoothingEnabled=false;
-  for(let k=0;k<n;k++)c.drawImage(cvFrom(comp(sheet?k:fi),W,H),k*W*s,0,W*s,H*s);
+async function exportPNG(sheet){const s=+$('scale').value,pics=sheet?gifPics(true):[comp(fi)],n=pics.length,o=document.createElement('canvas');o.width=W*s*n;o.height=H*s;const c=o.getContext('2d');c.imageSmoothingEnabled=false;
+  for(let k=0;k<n;k++)c.drawImage(cvFrom(pics[k],W,H),k*W*s,0,W*s,H*s);
   const blob=await new Promise(r=>o.toBlob(r,'image/png')),name=sheet?`spritesheet-${W}x${H}-${n}f.png`:`pixel-art-${W}x${H}.png`;
   if(dl){try{await dl.save({filename:name,data:blob});return}catch(e){if(e&&e.code==='declined')return}}
   $('mimg').src=o.toDataURL('image/png');$('modal').style.display='flex'}
 $('export').onclick=()=>exportPNG(false);$('sheet').onclick=()=>exportPNG(true);$('mclose').onclick=()=>$('modal').style.display='none';
 /* jobs */
 function keepJobs(){try{localStorage.setItem('pxjobs',JSON.stringify(jobs))}catch(e){}}
-function showJobs(){const el=$('job');el.innerHTML='';jobs.list.forEach(j=>el.add(new Option(j.name,j.id)));el.value=jobs.cur;$('jname').value=jobs.list.find(j=>j.id==jobs.cur).name;$('jobb').textContent=$('jname').value+' ▾'}
-function openJob(id){if(playing)togglePlay();jobs.cur=id;gmode=gbase=null;W=H=32;layers=[{name:'เลเยอร์ 1',vis:true}];frames=[[blank()]];groups={};fi=li=px=py=0;lc=1;zoom=1;undoS=[];redoS=[];setTool('pen');$('rdel').click();load();keepJobs();showJobs();structure()}
+function showJobs(){const el=$('job');el.innerHTML='';jobs.list.forEach(j=>el.add(new Option(j.name,j.id)));el.value=jobs.cur;$('jname').value=jobs.list.find(j=>j.id==jobs.cur).name;$('jobb').textContent='‹ '+$('jname').value}
+function openJob(id){if(playing)togglePlay();jobs.cur=id;gmode=gbase=null;W=H=32;layers=[{name:'เลเยอร์ 1',vis:true}];frames=[[blank()]];groups={};animOn=false;fi=li=px=py=0;lc=1;zoom=1;undoS=[];redoS=[];setTool('pen');$('rdel').click();load();keepJobs();showJobs();structure()}
 const leave=()=>{clearTimeout(st);return save()};
 $('job').onchange=e=>{const id=e.target.value;if(leave())openJob(id);else showJobs()};
 $('jnew').onclick=()=>{if(!leave())return;const id='pxjob'+Date.now();jobs.list.push({id,name:'งาน '+(jobs.list.length+1)});openJob(id);save()};
@@ -584,7 +605,7 @@ let sym=false;const line0=el('div','symline');line0.hidden=true;$('wrap').append
 const put0=put;put=(a,x,y,er)=>{put0(a,x,y,er);if(sym)put0(a,W-1-x,y,er)};
 const sb=el('button','symb','◫ วาดสมมาตร');sb.onclick=()=>{sym=!sym;sb.classList.toggle('on',sym);line0.hidden=!sym};$('more2').prepend(sb);
 const gb=el('button','gifb','GIF อนิเมชัน');$('pop').append(gb);
-gb.onclick=async()=>{const k=Math.max(1,Math.min(+$('scale').value,Math.floor(1024/Math.max(W,H)))),w=W*k,h=H*k,pics=frames.map((_,i)=>comp(i));
+gb.onclick=async()=>{const k=Math.max(1,Math.min(+$('scale').value,Math.floor(1024/Math.max(W,H)))),w=W*k,h=H*k,pics=gifPics();
   let q=false;const pal=new Map(),key=(d,i)=>q?(d[i]>>5<<5)*65536+(d[i+1]>>5<<5)*256+(d[i+2]>>6<<6):d[i]*65536+d[i+1]*256+d[i+2];
   const scan=()=>{pal.clear();pics.forEach(d=>{for(let i=0;i<d.length;i+=4)if(d[i+3]>=128){const c=key(d,i);if(!pal.has(c))pal.set(c,pal.size+1)}})};scan();if(pal.size>255){q=true;scan()}
   const o=[],n=v=>o.push(v&255,v>>8&255),str=t=>[...t].forEach(c=>o.push(c.charCodeAt(0)));
@@ -595,7 +616,8 @@ gb.onclick=async()=>{const k=Math.max(1,Math.min(+$('scale').value,Math.floor(10
     code(256);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=((y/k|0)*W+(x/k|0))*4;code(d[i+3]>=128?pal.get(key(d,i)):0);if(++run==250){code(256);run=0}}code(257);if(bits)out.push(buf&255);
     for(let i=0;i<out.length;i+=255){const part=out.slice(i,i+255);o.push(part.length,...part)}o.push(0)}
   o.push(59);const filename=($('jname').value||'pixel')+'.gif',data=new Blob([new Uint8Array(o)],{type:'image/gif'});
-  if(dl){try{await dl.save({filename,data})}catch(e){}return}const a=el('a');a.href=URL.createObjectURL(data);a.download=filename;a.click()};
+  if(dl){try{await dl.save({filename,data});return}catch(e){if(e&&e.code==='declined')return}}
+  const fr=new FileReader();fr.onload=()=>{$('mimg').src=fr.result;$('modal').style.display='flex'};fr.readAsDataURL(data);const a=el('a');a.href=URL.createObjectURL(data);a.download=filename;a.click()};
 let small={},loading=false;
 function saveRef(){if(loading)return;const key=jobs.cur+'_ref';try{if(!ref){localStorage.removeItem(key);return}const im=$('refimg');
   if(small.of!==im.src){if(!im.complete||!im.naturalWidth)return;const k=Math.min(1,600/Math.max(im.naturalWidth,im.naturalHeight)),c=el('canvas');c.width=Math.max(1,im.naturalWidth*k);c.height=Math.max(1,im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);small={of:im.src,url:c.toDataURL()}}
@@ -621,6 +643,139 @@ $('pfile').parentNode.firstChild.textContent='เลือกรูปเพื�
 /* init */
 let jobs={cur:'pxd2',list:[{id:'pxd2',name:'งาน 1'}]};try{jobs=JSON.parse(localStorage.getItem('pxjobs'))||jobs}catch(e){}
 load();showJobs();setHSV(hsv.h,hsv.s,hsv.v);renderAllSw();renderTpl();structure();
+
+/* toast หายเอง */
+{let t;new MutationObserver(()=>{clearTimeout(t);if($('info2').textContent)t=setTimeout(()=>$('info2').textContent='',2500)}).observe($('info2'),{childList:true})}
+const say=t=>$('info2').textContent=t;
+/* toolbar */
+{I.lasso='M12 3c5 0 9 2.5 9 6s-4 6-9 6-9-2.5-9-6 4-6 9-6zM7 14a2 2 0 100 4 2 2 0 100-4M7 18c1 1 1 3-1 4';I.sym='M12 3v18M8 7l-5 5 5 5M16 7l5 5-5 5';
+setIcon(document.querySelector('[data-tool=sel]'),'lasso','เลือกพื้นที่');$('symb').textContent='';setIcon($('symb'),'sym','วาดสมมาตร');
+const T=$('tools'),q=x=>document.querySelector(x),sep=document.createElement('i');sep.className='sep';
+['gridb','themeb','helpb','clear'].forEach(i=>{$(i).querySelector('span')?.remove();$('fsb').before($(i))});
+['[data-tool=swap]','[data-tool=hand]','#fh','#fv','#rot','#scope'].forEach(x=>q(x).querySelector('span')?.remove());
+T.append(...['[data-tool=pen]','[data-tool=eraser]','[data-tool=fill]','[data-tool=picker]','[data-tool=swap]','[data-tool=move]','[data-tool=sel]','#symb','#fh','#fv','#rot','#scope'].map(q),sep,$('undo'),$('redob'),q('[data-tool=hand]'),$('mb'));
+const bk=[...$('jmenu').querySelectorAll('button')].find(b=>b.textContent=='สำรองงานเป็นไฟล์');$('more2').append(bk)}
+/* layers */
+{const bar=$('ladd').parentNode;bar.id='lbar';$('llist').before(bar);
+for(const[i,t]of[['ladd','+ เพิ่ม'],['ldel','ลบ'],['ldup','ทำซ้ำ']])$(i).textContent=t;
+addLayer=()=>{const r=snapAll(),g=layers[li].g,at=(gmode&&g==gmode?members(g).at(-1):li)+1,L={name:'เลเยอร์ '+(++lc),vis:true};if(g)L.g=g;layers.splice(at,0,L);frames.forEach(f=>f.splice(at,0,blank()));li=at;gmode=null;hist(r);structure()};
+$('ladd').onclick=addLayer;
+let arm=0;$('ldel').onclick=()=>{if(layers.length<2)return say('ต้องมีอย่างน้อยหนึ่งเลเยอร์');if(frames.length>1&&Date.now()-arm>2500){arm=Date.now();return say('เลเยอร์นี้ใช้ทุกหน้า กดลบอีกครั้งเพื่อยืนยัน')}arm=0;delLayer()};
+dragLayer=(ev,d,grip)=>{if(playing)return;ev.preventDefault();const y0=ev.clientY,from=+d.dataset.l,z=document.createElement('div');z.id='outzone';z.textContent='วางตรงนี้ = เอาออกจากกลุ่ม';if(layers[from].g)$('llist').append(z);
+  grip.setPointerCapture(ev.pointerId);d.classList.add('drag');grip.onpointermove=e=>d.style.transform=`translateY(${e.clientY-y0}px)`;
+  grip.onpointerup=grip.onpointercancel=e=>{grip.onpointermove=grip.onpointerup=grip.onpointercancel=null;
+    const rows=[...$('llist').children].filter(x=>x!=d),y=e.clientY,hit=rows.find(x=>y<x.getBoundingClientRect().bottom)||rows.at(-1);
+    if(e.type!='pointerup'||Math.abs(y-y0)<7||!hit)return buildLayers();
+    const rest=layers.map((_,i)=>i).filter(i=>i!=from),b=hit.getBoundingClientRect(),up=y<b.top+b.height/2;let at=0,g;
+    if(hit.classList.contains('ly')){const t=+hit.dataset.l;at=rest.indexOf(t)+(up?1:0);g=layers[t].g}
+    else if(hit.dataset.g){const m=rest.filter(i=>layers[i].g==hit.dataset.g);at=m.length?rest.indexOf(m.at(-1))+1:from;g=up&&m.length?undefined:hit.dataset.g}
+    const r=snapAll(),L=layers[from];if(g)L.g=g;else delete L.g;rest.splice(at,0,from);layers=rest.map(i=>layers[i]);frames=frames.map(f=>rest.map(i=>f[i]));li=at;gmode=null;hist(r);structure()}};
+/* กดค้างเพื่อแก้ชื่อ */
+const n0=nameEl;nameEl=o=>{const n=n0(o);let t,p;n.ondblclick=null;
+  n.onpointerdown=e=>{if(n.isContentEditable)return;p=[e.clientX,e.clientY];t=setTimeout(()=>{n.contentEditable=true;tick()},500)};
+  n.onpointermove=e=>{if(p&&Math.hypot(e.clientX-p[0],e.clientY-p[1])>8)clearTimeout(t)};
+  n.onpointerup=()=>{clearTimeout(t);if(n.isContentEditable&&document.activeElement!==n){n.focus();getSelection().selectAllChildren(n)}};
+  n.onpointercancel=()=>clearTimeout(t);n.oncontextmenu=e=>e.preventDefault();return n}}
+/* นำเข้ารูปเป็นเลเยอร์ */
+{const lab=document.createElement('label');lab.className='fbtn';lab.textContent='+ นำเข้ารูปเป็นเลเยอร์';lab.style.cssText='width:100%;text-align:center';
+const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.hidden=true;lab.append(inp);$('imgs').prepend(lab);
+inp.onchange=()=>{const f=inp.files[0];inp.value='';if(!f)return;const url=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{const k=Math.min(1,W/im.width,H/im.height),w=Math.max(1,Math.round(im.width*k)),h=Math.max(1,Math.round(im.height*k)),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.imageSmoothingEnabled=k<1;x.drawImage(im,(W-w)>>1,(H-h)>>1,w,h);URL.revokeObjectURL(url);
+    addLayer();layers[li].name=f.name.replace(/\.\w+$/,'').slice(0,30);frames[fi][li]=x.getImageData(0,0,W,H).data.slice();structure();$('tabs').firstChild.click();setTool('move');say('เพิ่มรูปเป็นเลเยอร์แล้ว ลากเพื่อจัดตำแหน่ง')};
+  im.onerror=()=>say('เปิดรูปนี้ไม่ได้ ลองใช้ PNG หรือ JPG');im.src=url}}
+$('bot').prepend($('anim'));
+/* หน้ารวมงานและโฟลเดอร์ */
+{const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
+const home=el('div');home.id='home';document.body.append(home);jobs.folders=jobs.folders||[];let dir=null;
+const enter=id=>{openJob(id);home.hidden=true;layout()};
+const newJob=()=>{const id='pxjob'+Date.now();jobs.list.push({id,name:'งาน '+(jobs.list.length+1),folder:dir});enter(id);save()};
+const armed=(b,f)=>{let a=0;b.onclick=()=>{if(a)return f();a=1;b.textContent='กดอีกครั้งเพื่อลบ';setTimeout(()=>{a=0;b.textContent='ลบ'},3000)}};
+const thumb=j=>{const c=el('canvas');try{const d=JSON.parse(localStorage.getItem(j.id));c.width=d.W;c.height=d.H;const x=c.getContext('2d');const A=d.layers[0];d.layers.forEach((L,l)=>{if(d.anim&&(A.g?L.g!=A.g:l))return;if(L.vis&&(!L.g||d.groups[L.g].vis)){x.globalAlpha=L.op??1;x.drawImage(cvFrom(decA(d.frames[0][l],d.W,d.H),d.W,d.H),0,0)}})}catch(e){}return c};
+const name=(o,done)=>{const i=el('input');i.type='text';i.value=o.name;i.maxLength=30;i.setAttribute('aria-label','ชื่อ');i.onchange=()=>{o.name=i.value.trim()||o.name;keepJobs();done()};return i};
+function draw(){const F=jobs.folders.find(f=>f.id==dir);home.innerHTML='';const bar=el('div','hbar'),grid=el('div');grid.id='hgrid';
+  if(F){const b=el('button','','‹ งานทั้งหมด');b.onclick=()=>{dir=null;draw()};bar.append(b)}
+  bar.append(el('h2','',F?F.name:'งานของฉัน'));
+  if(!F){const b=el('button','','+ โฟลเดอร์');b.onclick=()=>{jobs.folders.push({id:'f'+Date.now(),name:'โฟลเดอร์ '+(jobs.folders.length+1)});keepJobs();draw()};bar.append(b)}
+  const n=el('button','primary','+ งานใหม่');n.onclick=newJob;bar.append(n,imp);
+  if(!F)jobs.folders.forEach(f=>{const c=el('div','card'),o=el('button','open'),x=el('button','','ลบ');o.innerHTML='<svg viewBox="0 0 24 24"><path d="M3 6h6l2 2h10v11H3z"/></svg>';o.append(' '+jobs.list.filter(j=>j.folder==f.id).length+' งาน');o.onclick=()=>{dir=f.id;draw()};
+    armed(x,()=>{jobs.list.forEach(j=>{if(j.folder==f.id)j.folder=null});jobs.folders=jobs.folders.filter(a=>a!=f);keepJobs();draw();say('ลบโฟลเดอร์แล้ว งานข้างในย้ายออกมาหน้าแรก')});c.append(o,name(f,draw),x);grid.append(c)});
+  jobs.list.filter(j=>(j.folder||null)==dir).forEach(j=>{const c=el('div','card'),o=el('button','open'),m=el('select'),x=el('button','','ลบ');o.setAttribute('aria-label','เปิด '+j.name);o.append(thumb(j));o.onclick=()=>enter(j.id);
+    m.setAttribute('aria-label','ย้ายไปโฟลเดอร์');m.add(new Option('ไม่อยู่ในโฟลเดอร์',''));jobs.folders.forEach(f=>m.add(new Option(f.name,f.id)));m.value=j.folder||'';m.onchange=()=>{j.folder=m.value||null;keepJobs();draw()};
+    armed(x,()=>{clearTimeout(st);try{localStorage.removeItem(j.id);localStorage.removeItem(j.id+'_ref')}catch(e){}jobs.list=jobs.list.filter(a=>a!=j);
+      if(jobs.cur==j.id){if(!jobs.list.length)jobs.list.push({id:'pxjob'+Date.now(),name:'งาน 1',folder:dir});openJob(jobs.list[0].id);save()}keepJobs();draw()});
+    c.append(o,name(j,()=>{showJobs();draw()}),m,x);grid.append(c)});
+  home.append(bar,grid)}
+const imp=$('jmenu').querySelector('label.fbtn'),inp=imp.querySelector('input'),f0=inp.onchange;
+inp.onchange=async()=>{const k=jobs.list.length;await f0();if(jobs.list.length>k){jobs.list.at(-1).folder=dir;keepJobs();home.hidden=true;layout()}};
+$('jobb').onclick=()=>{if(playing)togglePlay();if(!leave())return;dir=jobs.list.find(j=>j.id==jobs.cur).folder||null;draw();home.hidden=false};
+addEventListener('keydown',e=>{if(!home.hidden)e.stopPropagation()},true);
+draw()}
+
+/* ปุ่มเลเยอร์เป็นไอคอน */
+for(const[i,n,t]of[['ladd','plus','เพิ่มเลเยอร์'],['ldel','trash','ลบเลเยอร์'],['ldup','copy','ทำซ้ำเลเยอร์']]){$(i).textContent='';setIcon($(i),n,t)}
+/* อนิเมชันแบบ Procreate: 1 เลเยอร์หรือ 1 กลุ่ม = 1 เฟรม */
+{let force=null,pi=0,mode='loop';
+const unit=L=>L.g?layers.filter(x=>x.g==L.g):[L];
+const units=()=>{const u=[],seen=new Set();layers.forEach(L=>{if(!seen.has(L)){const m=unit(L);m.forEach(x=>seen.add(x));u.push(m)}});return u};
+const head=u=>u[0].g?groups[u[0].g]:u[0];
+const live=()=>units().filter(u=>head(u).vis&&u.some(L=>L.vis));
+const s0=shown;shown=L=>s0(L)&&(!animOn||(force||unit(layers[li])).includes(L));
+const compU=u=>{const old=force;force=u;const o=comp(0);force=old;return o};
+const d0=drawComp;drawComp=(f,a)=>{if(!animOn)return d0(f,a);const U=units(),i=U.findIndex(u=>u.includes(layers[li]));
+  if(playing)force=live()[pi]||U[i];else if(onion&&i>0){force=U[i-1];d0(0,.3)}
+  d0(0,a);force=null};
+const onB=$('onion'),fps=$('fps').value;
+$('anim').innerHTML='<div class="tl2"><button id="play" class="primary" title="เล่น"></button><div id="frames"></div><button id="fadd" title="เพิ่มเฟรม"></button><button id="fset" title="ตั้งค่า"></button></div><input type="hidden" id="fps">';
+$('fps').value=fps;I.gear='M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4';
+setIcon($('play'),'play');setIcon($('fadd'),'plus');setIcon($('fset'),'gear');
+const fp=document.createElement('div');fp.id='fpop';fp.className='panel';fp.hidden=true;document.body.append(fp);
+const btn=(n,t,f)=>{const b=document.createElement('button');if(n)setIcon(b,n,t);else b.textContent=t;b.onclick=f;return b};
+const row=(...x)=>{const d=document.createElement('div');d.append(...x);fp.append(d)};
+const pick=u=>{li=layers.indexOf(u.at(-1));gmode=null;buildLayers();dirty()};
+const insert=(copy)=>{if(playing)togglePlay();const r=snapAll(),u=unit(layers[li]),at=layers.indexOf(u.at(-1))+1;let add,data;
+  if(copy){let g;if(u[0].g){g='g'+Date.now();groups[g]={...groups[u[0].g]}}add=u.map(L=>g?{...L,g}:{...L,name:L.name+' สำเนา'});data=u.map(L=>new Uint8ClampedArray(frames[0][layers.indexOf(L)]))}
+  else{add=[{name:'เลเยอร์ '+(++lc),vis:true}];data=[blank()]}
+  layers.splice(at,0,...add);frames[0].splice(at,0,...data);li=at+add.length-1;gmode=null;hist(r);structure()};
+const remove=()=>{const u=unit(layers[li]);if(units().length<2)return say('ต้องมีอย่างน้อยหนึ่งเฟรม');const r=snapAll(),at=layers.indexOf(u[0]);layers.splice(at,u.length);frames[0].splice(at,u.length);li=Math.max(0,at-1);gmode=null;hist(r);structure()};
+const move=d=>{const U=units(),i=U.findIndex(u=>u.includes(layers[li])),j=i+d;if(!U[j])return;const r=snapAll(),L=layers[li];[U[i],U[j]]=[U[j],U[i]];const next=U.flat(),data=next.map(x=>frames[0][layers.indexOf(x)]);layers=next;frames[0]=data;li=next.indexOf(L);hist(r);structure()};
+function frameMenu(){fp.innerHTML='';const h=head(unit(layers[li])),o=document.createElement('input'),t=document.createElement('span');o.type='range';o.min=0;o.max=12;o.value=h.hold||0;t.textContent='ค้าง '+o.value;
+  o.oninput=()=>{h.hold=+o.value;t.textContent='ค้าง '+o.value;dirty()};row(t,o);
+  row(btn('left','เลื่อนไปก่อน',()=>move(-1)),btn('copy','ทำซ้ำเฟรม',()=>{fp.hidden=true;insert(true)}),btn('trash','ลบเฟรม',()=>{fp.hidden=true;remove()}),btn('right','เลื่อนไปหลัง',()=>move(1)));fp.hidden=false}
+function setMenu(){fp.innerHTML='';const o=document.createElement('input'),t=document.createElement('span');o.type='range';o.min=1;o.max=30;o.value=$('fps').value;t.textContent=o.value+' FPS';
+  o.oninput=()=>{$('fps').value=o.value;t.textContent=o.value+' FPS';dirty()};row(t,o);
+  row(...[['loop','วนซ้ำ'],['pong','ไปกลับ'],['once','ครั้งเดียว']].map(([k,n])=>{const b=btn('',n,()=>{mode=k;setMenu()});if(mode==k)b.className='on';return b}));
+  onB.textContent='เงาเฟรมก่อน';onB.disabled=false;row(onB,btn('','บันทึก GIF',()=>{if(live().length<2)return say('ต้องมีอย่างน้อย 2 เฟรม');fp.hidden=true;$('gifb').click()}));fp.hidden=false}
+buildFrames=()=>{const el=$('frames'),x=el.scrollLeft;el.innerHTML='';if(!animOn)return;units().forEach((u,i)=>{const b=document.createElement('button'),c=document.createElement('canvas'),on=u.includes(layers[li]);b.className='fr'+(on?' on':'')+(live().some(v=>v[0]==u[0])?'':' off');b.setAttribute('aria-label','เฟรม '+(i+1));
+  c.width=W;c.height=H;c.getContext('2d').putImageData(new ImageData(compU(u),W,H),0,0);b.append(c,String(i+1));b.onclick=()=>{if(playing)togglePlay();if(unit(layers[li])[0]==u[0])frameMenu();else{fp.hidden=true;pick(u)}};el.append(b)});el.scrollLeft=x};
+drawThumb=()=>{drawL();buildFrames()};
+const b0=buildLayers;buildLayers=()=>{b0();if(animOn){buildFrames();render()}};
+const order=()=>{const u=live();return mode=='pong'&&u.length>2?u.concat(u.slice(1,-1).reverse()):u};
+togglePlay=()=>{if(playing){clearTimeout(playing);playing=null;setIcon($('play'),'play','เล่น');render();return}
+  if(!order().length)return;fp.hidden=true;let n=0;setIcon($('play'),'stop','หยุด');
+  const step=()=>{const q=order(),u=q[n%q.length];pi=live().findIndex(v=>v[0]==u[0]);render();n++;
+    playing=setTimeout(mode=='once'&&n>=q.length?togglePlay:step,1000*(1+(head(u).hold||0))/$('fps').value)};
+  playing=1;step()};
+gifPics=sheet=>animOn?(sheet?live():order().flatMap(u=>Array(1+(head(u).hold||0)).fill(u))).map(compU):[comp(0)];
+addFrame=copy=>{if(!animOn)showAnim(true);insert(copy)};
+selFrame=i=>{const u=units()[i];if(animOn&&u)pick(u)};
+showAnim=v=>{if(playing)togglePlay();animOn=v;$('anim').hidden=!v;$('animb').classList.toggle('on',v);fp.hidden=true;gmode=null;structure()};
+$('animb').textContent='แอนิเมชัน';$('animb').onclick=()=>showAnim(!animOn);
+$('play').onclick=()=>togglePlay();$('fadd').onclick=()=>insert(false);$('fset').onclick=()=>fp.hidden?setMenu():fp.hidden=true;
+addEventListener('pointerdown',e=>{if(!fp.contains(e.target)&&!$('anim').contains(e.target))fp.hidden=true});
+/* งานเก่าที่มีหลายเฟรม: แปลงเป็นเลเยอร์/กลุ่ม */
+function convert(){if(frames.length>1){const many=layers.length>1,L2=[],D=[],G={};frames.forEach((f,i)=>{const g='f'+i;if(many)G[g]={name:'เฟรม '+(i+1),vis:true};layers.forEach((L,l)=>{const n={...L,vis:s0(L)};delete n.g;if(many)n.g=g;else n.name='เฟรม '+(i+1);L2.push(n);D.push(f[l])})});layers=L2;frames=[D];groups=G;lc=L2.length;fi=li=0;undoS=[];redoS=[];animOn=true}
+  $('anim').hidden=!animOn;$('animb').classList.toggle('on',animOn);fp.hidden=true;structure()}
+const o1=openJob;openJob=id=>{o1(id);convert()};convert()}
+
+/* 5 เฉดใกล้เคียง อ่อนไปเข้ม */
+{const box=document.createElement('div');box.id='shades';$('hex').parentNode.after(box);let list=[];
+const hsl=(h,s,l)=>{const a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1))))};return hex(f(0),f(8),f(4))};
+const draw=()=>{const now=hex(col.r,col.g,col.b);
+  if(!list.includes(now)){const{r,g,b}=col,mx=Math.max(r,g,b)/255,mn=Math.min(r,g,b)/255,d=mx-mn,l=(mx+mn)/2,h=rgb2hsv(r,g,b).h;
+    const sat=d<.04?0:Math.max(.45,Math.min(.72,d/(1-Math.abs(2*l-1)))),warm=h>35&&h<70;
+    list=[.82,.71,.60,.50,.41].map((L,i)=>hsl((h-(warm?Math.max(0,i-2)*6:0)+360)%360,sat,L))}
+  box.innerHTML='';list.forEach(c=>{const x=document.createElement('button');x.style.background=c;x.title=c;x.setAttribute('aria-label','เฉดสี '+c);if(c==now)x.className='sel';x.onclick=()=>{pickHex(c);tick()};box.append(x)})};
+const u0=ui;ui=()=>{u0();draw()};draw()}
 (async()=>{try{dl=await claude.use('downloads')}catch(e){dl=null}})();
 </script>
 </body>
