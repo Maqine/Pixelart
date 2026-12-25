@@ -140,8 +140,11 @@ button,.fbtn{background:transparent;border-color:transparent}.primary,button.on{
 #lbar button{display:flex;align-items:center;justify-content:center;width:40px;height:38px;padding:0}
 #lbar #lmerge{width:auto;padding:0 10px}
 #shades{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:8px 0 2px}#shades button{height:34px;min-width:0;padding:0;border:1px solid var(--line)}#shades button.sel{outline:2px solid var(--ink);outline-offset:1px}
-#midv,#midh{position:absolute;z-index:4;pointer-events:none}#midv{left:50%;top:0;bottom:0;border-left:1px solid #ff7a00}#midh{top:50%;left:0;right:0;border-top:1px solid #ff7a00}
+#midv,#midh{position:absolute;z-index:4;pointer-events:none}#midv{left:50%;top:0;bottom:0;border-left:1px solid #e53935}#midh{top:50%;left:0;right:0;border-top:1px solid #e53935}
 .card .acts{display:flex;justify-content:center;gap:8px}.card .acts button{border-color:var(--line)}#home~#info2,#info2{z-index:30}
+#animb{width:42px}#lbar #lcopy{width:auto;padding:0 10px}#lbar [hidden]{display:none}
+#cpop{position:fixed;z-index:9;left:216px;top:120px;width:230px;max-height:65vh;overflow:auto;display:flex;flex-direction:column;gap:6px;box-shadow:0 8px 30px rgba(0,0,0,.25)}#cpop div{display:flex;flex-wrap:wrap;gap:4px}#cpop button{border-color:var(--line);flex:none}#cpop .item{display:flex;gap:8px;align-items:center}#cpop canvas{width:36px;height:36px;object-fit:contain;image-rendering:pixelated;background:var(--chk1)}
+@media(max-width:640px){#cpop{left:12px}}
 </style>
 </head>
 <body>
@@ -764,7 +767,7 @@ gifPics=sheet=>animOn?(sheet?live():order().flatMap(u=>Array(1+(head(u).hold||0)
 addFrame=copy=>{if(!animOn)showAnim(true);insert(copy)};
 selFrame=i=>{const u=units()[i];if(animOn&&u)pick(u)};
 showAnim=v=>{if(playing)togglePlay();animOn=v;$('anim').hidden=!v;$('animb').classList.toggle('on',v);fp.hidden=true;gmode=null;structure()};
-$('animb').textContent='แอนิเมชัน';$('animb').onclick=()=>showAnim(!animOn);
+setIcon($('animb'),'film','แอนิเมชัน');$('animb').onclick=()=>showAnim(!animOn);
 $('play').onclick=()=>togglePlay();$('fadd').onclick=()=>insert(false);$('fset').onclick=()=>fp.hidden?setMenu():fp.hidden=true;
 addEventListener('pointerdown',e=>{if(!fp.contains(e.target)&&!$('anim').contains(e.target))fp.hidden=true});
 /* งานเก่าที่มีหลายเฟรม: แปลงเป็นเลเยอร์/กลุ่ม */
@@ -788,6 +791,42 @@ const b=document.createElement('button');b.id='midb';I.mid='M12 2v20M2 12h20M5 5
 let on=true;try{on=localStorage.getItem('pxmid')!=='0'}catch(e){}
 const set=()=>{v.hidden=h.hidden=!on;b.classList.toggle('on',on)};
 b.onclick=()=>{on=!on;try{localStorage.setItem('pxmid',on?'1':'0')}catch(e){}set();tick()};set()}
+
+/* ความชัดของเส้นกึ่งกลาง */
+{const l=document.createElement('label'),r=document.createElement('input');r.type='range';r.id='midop';r.min=10;r.max=100;r.value=45;
+try{r.value=localStorage.getItem('pxmidop')||45}catch(e){}
+l.append('ความชัดเส้นกึ่งกลาง',r);l.style.cssText='display:flex;flex-direction:column;flex:none';$('more2').prepend(l);
+const set=()=>['midv','midh'].forEach(i=>$(i).style.opacity=r.value/100);
+r.oninput=()=>{set();try{localStorage.setItem('pxmidop',r.value)}catch(e){}};set()}
+
+/* แต่ละเฟรมมีเลเยอร์ของตัวเอง (เฟรม = กลุ่ม) */
+{const newG=()=>{const g='f'+Date.now()+Math.random().toString(36).slice(2,6);groups[g]={name:'เฟรม',vis:true,frame:true};return g};
+const norm=()=>{if(animOn)layers.forEach(L=>{if(!L.g)L.g=newG();groups[L.g].frame=true})};
+const mine=()=>layers.map((_,i)=>i).filter(i=>layers[i].g==layers[li].g);
+const frameIds=()=>[...new Set(layers.map(L=>L.g))];
+const nextName=()=>'เลเยอร์ '+(Math.max(0,...mine().map(i=>+(/^เลเยอร์ (\d+)$/.exec(layers[i].name)?.[1]||0)))+1);
+const cp=document.createElement('div');cp.id='cpop';cp.className='panel';cp.hidden=true;document.body.append(cp);
+const cb=document.createElement('button');cb.id='lcopy';cb.textContent='คัดลอกจากเฟรมอื่น';$('lbar').append(cb);
+const thumb=a=>{const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(a),W,H),0,0);return c};
+const copy=idx=>{const r=snapAll(),g=layers[li].g,at=li+1,add=idx.map(i=>({...layers[i],g})),data=idx.map(i=>new Uint8ClampedArray(frames[0][i]));layers.splice(at,0,...add);frames[0].splice(at,0,...data);li=at+add.length-1;cp.hidden=true;hist(r);structure();say('คัดลอกเลเยอร์แล้ว')};
+const show=from=>{const ids=frameIds(),others=ids.filter(g=>g!=layers[li].g);if(!others.length)return say('ยังไม่มีเฟรมอื่น');from=from||others[0];cp.innerHTML='';
+  const tabs=document.createElement('div');others.forEach(g=>{const b=document.createElement('button');b.textContent='เฟรม '+(ids.indexOf(g)+1);if(g==from)b.className='on';b.onclick=()=>show(g);tabs.append(b)});cp.append(tabs);
+  const idx=layers.map((_,i)=>i).filter(i=>layers[i].g==from);
+  [...idx].reverse().forEach(i=>{const b=document.createElement('button');b.className='item';b.append(thumb(frames[0][i]),layers[i].name);b.onclick=()=>copy([i]);cp.append(b)});
+  const all=document.createElement('button');all.className='primary';all.textContent='คัดลอกทุกเลเยอร์ของเฟรมนี้';all.onclick=()=>copy(idx);cp.append(all);cp.hidden=false};
+cb.onclick=()=>show();addEventListener('pointerdown',e=>{if(!cp.contains(e.target)&&e.target!==cb)cp.hidden=true});
+const b1=buildLayers;buildLayers=()=>{if(animOn){gmode=null;norm()}b1();cb.hidden=!animOn;$('gsel').parentNode.hidden=animOn;if(!animOn)return;
+  $('gnl').hidden=$('gtools').hidden=true;const g=layers[li].g;[...$('llist').children].forEach(x=>{if(x.classList.contains('gh')||layers[+x.dataset.l].g!=g)x.remove();else x.classList.remove('in')})};
+const add0=addLayer;addLayer=()=>{const n=animOn&&nextName();add0();if(n){layers[li].name=n;structure()}};$('ladd').onclick=addLayer;
+const del0=$('ldel').onclick;$('ldel').onclick=()=>{if(animOn&&mine().length<2)return say('เฟรมต้องมีอย่างน้อยหนึ่งเลเยอร์');del0()};
+const mg0=$('lmerge').onclick;$('lmerge').onclick=()=>{if(animOn&&layers[li-1]?.g!=layers[li].g)return say('ไม่มีเลเยอร์ด้านล่างในเฟรมนี้');mg0()};
+const dr0=dragLayer;dragLayer=(ev,d,grip)=>{if(!animOn)return dr0(ev,d,grip);ev.preventDefault();const y0=ev.clientY,from=+d.dataset.l;grip.setPointerCapture(ev.pointerId);d.classList.add('drag');
+  grip.onpointermove=e=>d.style.transform=`translateY(${e.clientY-y0}px)`;
+  grip.onpointerup=grip.onpointercancel=e=>{grip.onpointermove=grip.onpointerup=grip.onpointercancel=null;const m=mine(),above=[...$('llist').children].filter(x=>x!=d&&x.getBoundingClientRect().top+x.offsetHeight/2<e.clientY).length,to=m[m.length-1-above];
+    if(e.type=='pointerup'&&Math.abs(e.clientY-y0)>6&&to!=from)moveLayerTo(from,to);else buildLayers()}};
+const t0=loadTpl;loadTpl=t=>{const g=layers[li].g;t0(t);if(animOn){const L=layers.pop(),a=frames[0].pop(),at=layers.map(x=>x.g).lastIndexOf(g)+1;L.g=g;layers.splice(at,0,L);frames[0].splice(at,0,a);li=at;structure()}};
+const a1=showAnim;showAnim=v=>{if(v&&!layers.some(L=>groups[L.g]?.frame)){const g=newG();layers.forEach(L=>{L.vis=L.vis&&(!L.g||groups[L.g].vis);L.g=g});undoS=[];redoS=[]}animOn=v;norm();a1(v)};
+const o2=openJob;openJob=id=>{o2(id);norm();structure()};norm();structure()}
 (async()=>{try{dl=await claude.use('downloads')}catch(e){dl=null}})();
 </script>
 </body>
