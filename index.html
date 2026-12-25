@@ -140,6 +140,7 @@ button,.fbtn{background:transparent;border-color:transparent}.primary,button.on{
 #lbar button{display:flex;align-items:center;justify-content:center;width:40px;height:38px;padding:0}
 #lbar #lmerge{width:auto;padding:0 10px}
 #shades{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:8px 0 2px}#shades button{height:34px;min-width:0;padding:0;border:1px solid var(--line)}#shades button.sel{outline:2px solid var(--ink);outline-offset:1px}
+#midv,#midh{position:absolute;z-index:4;pointer-events:none}#midv{left:50%;top:0;bottom:0;border-left:1px solid #ff7a00}#midh{top:50%;left:0;right:0;border-top:1px solid #ff7a00}
 </style>
 </head>
 <body>
@@ -776,6 +777,13 @@ const draw=()=>{const now=hex(col.r,col.g,col.b);
     list=[.82,.71,.60,.50,.41].map((L,i)=>hsl((h-(warm?Math.max(0,i-2)*6:0)+360)%360,sat,L))}
   box.innerHTML='';list.forEach(c=>{const x=document.createElement('button');x.style.background=c;x.title=c;x.setAttribute('aria-label','เฉดสี '+c);if(c==now)x.className='sel';x.onclick=()=>{pickHex(c);tick()};box.append(x)})};
 const u0=ui;ui=()=>{u0();draw()};draw()}
+
+/* เส้นกึ่งกลางแนวตั้งและแนวนอน */
+{const v=document.createElement('div'),h=document.createElement('div');v.id='midv';h.id='midh';$('wrap').append(v,h);
+const b=document.createElement('button');b.id='midb';I.mid='M12 2v20M2 12h20M5 5h3M16 5h3M5 19h3M16 19h3';setIcon(b,'mid','เส้นกึ่งกลาง');$('gridb').after(b);$('gridb').style.marginLeft='auto';b.style.marginLeft='0';
+let on=true;try{on=localStorage.getItem('pxmid')!=='0'}catch(e){}
+const set=()=>{v.hidden=h.hidden=!on;b.classList.toggle('on',on)};
+b.onclick=()=>{on=!on;try{localStorage.setItem('pxmid',on?'1':'0')}catch(e){}set();tick()};set()}
 (async()=>{try{dl=await claude.use('downloads')}catch(e){dl=null}})();
 </script>
 </body>
