@@ -138,7 +138,7 @@ button,.fbtn{background:transparent;border-color:transparent}.primary,button.on{
 #bot #anim .tl2{display:flex;flex-wrap:nowrap;gap:8px;align-items:center}#anim .tl2>button{flex:none}#bot #anim #frames{flex:1 1 0;order:0;min-width:0;min-height:62px}.fr canvas{height:44px}.fr.off{opacity:.35}
 #fpop{position:fixed;z-index:9;left:50%;transform:translateX(-50%);bottom:130px;display:flex;flex-direction:column;gap:8px;width:250px;box-shadow:0 8px 30px rgba(0,0,0,.25)}#fpop div{display:flex;gap:6px;align-items:center;justify-content:center}#fpop button{border-color:var(--line)}#fpop input{flex:1}
 #lbar button{display:flex;align-items:center;justify-content:center;width:40px;height:38px;padding:0}
-#lbar #lmerge{width:auto;padding:0 10px}
+
 #shades{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:8px 0 2px}#shades button{height:34px;min-width:0;padding:0;border:1px solid var(--line)}#shades button.sel{outline:2px solid var(--ink);outline-offset:1px}
 #midv,#midh{position:absolute;z-index:4;pointer-events:none}#midv{left:50%;top:0;bottom:0;border-left:1px solid #e53935}#midh{top:50%;left:0;right:0;border-top:1px solid #e53935}
 .card .acts{display:flex;justify-content:center;gap:8px}.card .acts button{border-color:var(--line)}#home~#info2,#info2{z-index:30}
@@ -827,6 +827,8 @@ const dr0=dragLayer;dragLayer=(ev,d,grip)=>{if(!animOn)return dr0(ev,d,grip);ev.
 const t0=loadTpl;loadTpl=t=>{const g=layers[li].g;t0(t);if(animOn){const L=layers.pop(),a=frames[0].pop(),at=layers.map(x=>x.g).lastIndexOf(g)+1;L.g=g;layers.splice(at,0,L);frames[0].splice(at,0,a);li=at;structure()}};
 const a1=showAnim;showAnim=v=>{if(v&&!layers.some(L=>groups[L.g]?.frame)){const g=newG();layers.forEach(L=>{L.vis=L.vis&&(!L.g||groups[L.g].vis);L.g=g});undoS=[];redoS=[]}animOn=v;norm();a1(v)};
 const o2=openJob;openJob=id=>{o2(id);norm();structure()};norm();structure()}
+/* ไอคอนรวมลงล่าง */
+I.merge='M5 3h14v6H5zM12 11v6M8.5 14l3.5 3.5 3.5-3.5M4 21h16';$('lmerge').textContent='';setIcon($('lmerge'),'merge','รวมลงเลเยอร์ล่าง');
 (async()=>{try{dl=await claude.use('downloads')}catch(e){dl=null}})();
 </script>
 </body>
